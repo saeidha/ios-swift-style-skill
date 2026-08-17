@@ -1,5 +1,5 @@
 ---
-name: iOS Swift Strict Style Guide
+name: ios-swift-style
 description: Enforces strict Swift coding style, MARK organizations, dependency injection rules, and architectural conventions for the iOS team.
 ---
 

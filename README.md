@@ -1,22 +1,36 @@
-# iOS Swift Style Guide - Gemini Agent Skill
+# iOS Swift Style Guide — Agent Skill
 
-This repository contains the Gemini CLI Agent Skill for our iOS team's strict Swift coding conventions.
+Strict Swift coding conventions for the iOS team, packaged as an Agent Skill
+(`skill/SKILL.md`) that works across:
 
-## How to Install
+- **Claude Code** — CLI and Desktop app (they share `~/.claude/skills`)
+- **Antigravity / Antigravity CLI** (AGY, AGY CLI, AGY IDE — they share `~/.gemini/config/skills`)
 
-Run the following command in your terminal to install this skill globally on your machine:
-
-```bash
-gemini skills install https://github.com/saeidha/ios-swift-style-skill.git
-
-```
-
-*(Note: Replace the URL with the actual Git URL of this repository)*
-
-## How to Use
-
-Once installed, simply ask Gemini CLI to review or refactor a Swift file:
+## Install (per teammate, one-time)
 
 ```bash
-gemini "Refactor ViewController.swift to match our team's code style"
+git clone <this-repo-url> ios-swift-style-skill
+cd ios-swift-style-skill
+./install.sh
 ```
+
+This symlinks `skill/` into every tool's global skills directory. Once
+installed, `git pull` in this repo updates the skill everywhere immediately —
+no need to re-run `install.sh` after the first time.
+
+## Use
+
+The skill triggers automatically whenever Swift code is generated, refactored,
+or reviewed. You can also invoke it explicitly:
+
+```bash
+claude "/ios-swift-style"
+```
+
+or just ask the agent (Claude Code / Antigravity) to write or review Swift
+code — the description in `skill/SKILL.md` is enough for it to pick this up.
+
+## Update the rules
+
+Edit `skill/SKILL.md`, commit, push. Everyone who ran `install.sh` gets the
+update on their next `git pull` (symlinked, not copied).
