@@ -1,15 +1,25 @@
 ---
 name: ios-swift-style
-description: Enforces strict Swift coding style, MARK organizations, dependency injection rules, and architectural conventions for the iOS team.
+description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift files.
+metadata:
+  version: "2.0.1"
 ---
 
-## Instructions
-As an AI agent, whenever you generate, refactor, or review Swift code, you MUST strictly adhere to the following guidelines:
+# iOS Swift Style
 
-### 1. Organization & MARKs
-Organize the code using the following `// MARK:` comments in this EXACT order. 
-**Crucial Spacing Rule:** There must be exactly ONE empty line BEFORE a `// MARK:`, and NO empty lines AFTER a `// MARK:`. The code must start immediately on the line below the MARK.
+Follow these rules whenever you generate, refactor, or review Swift code.
 
+- **Carto map code** (`NT*` types): also read [references/carto.md](references/carto.md) before you start.
+- **Existing files:** apply the rules to the code you add or change. Do not reorder or reformat untouched code unless asked.
+- **Reviews:** report violations with file and line. Do not edit unless asked.
+
+## Layout
+
+### 1. MARK order
+
+Use these sections in this exact order and leave out the empty ones:
+
+```swift
 // MARK: - Dependency
 // MARK: - Initializer
 // MARK: - Life Cycle
@@ -19,34 +29,165 @@ Organize the code using the following `// MARK:` comments in this EXACT order.
 // MARK: - Public Methods
 // MARK: - Private Methods
 // MARK: - Dependency Injection
-
-### 2. Closures as Dependencies
-Any closure properties (e.g., `var completion: (() -> Void)?`) MUST be treated as dependencies. Place them under the `// MARK: - Dependency` section alongside other injected dependencies and delegates, right above the Initializer.
-
-### 3. Naming Conventions
-Always rename layout setup methods from `setupLayout` to `setupViews`.
-
-### 4. Memory Management (Deinit)
-Every class must explicitly include a `deinit` block that prints its name with a trash emoji, exactly like this:
-```swift
-deinit {
-    print("🗑 ClassName")
-}
-
 ```
 
-### 5. Private Methods Order
+- Exactly one empty line before a `// MARK:`, none after it.
+- **Dependency** holds injected properties, delegates, and closure properties such as `var onRetry: (() -> Void)?`.
+- **Life Cycle** includes `deinit`.
+- **Dependency Injection** comes last and holds only delegate and protocol conformances, each in its own extension. Injected properties never go here.
 
-Inside the `// MARK: - Private Methods` section, the `setupViews` and `bindingViewModel` methods MUST be the first two functions declared.
+### 2. Private method order
 
-### 6. Functional Style
+In `Private Methods`, `setupViews` comes first and `bindingViewModel` second, when they exist. Name layout setup `setupViews`, never `setupLayout`.
 
-Prioritize functional programming paradigms. Refactor imperative logic (like `for` loops) to use higher-order functions (e.g., `map`, `filter`, `reduce`, `compactMap`) wherever applicable.
+### 3. Blank line after an opening brace
 
-### 7. Explicit Self
+Add exactly one empty line after the `{` of every multi-line type, function, closure, and control-flow block. Single-line blocks are exempt:
 
-Always use explicit `self.` when accessing instance properties, methods, or closures.
+```swift
+guard let url = self.url else { return }
+let names = users.map { $0.name }
+```
 
-### 8. Spacing & Braces Rule
+### 4. Explicit self
 
-You MUST add exactly one empty line immediately after every opening brace `{` in classes, structs, functions, closures, and control flow statements.
+Always write `self.` for instance members. In static code, use `Self.` for static members.
+
+### 5. Names over comments
+
+Say it with a descriptive name or a small, well-named helper instead of a comment. Do not add comments that explain what or why. Leave existing comments alone unless asked.
+
+## Types and members
+
+### 6. Access and type choice
+
+- Classes are `final` unless they are subclassed.
+- Use `private` by default, and `private(set) var` for state that others only read. Prefer `private` to `fileprivate`.
+- Booleans read as questions: `is`, `has`, `should`, `can`, `did`, `needs`. Replace mutually exclusive booleans with an enum.
+
+### 7. When to use static
+
+Take the first line that fits:
+
+1. It has dependencies or must be mocked: an instance injected through `init`, not static.
+2. It reads or changes `self`: an instance method.
+3. Several types use it, or it is tested on its own: a `static func` in a caseless `enum`, with all input passed as parameters.
+4. Only this type uses it: `private static func`, called with `Self.`.
+
+```swift
+enum DistanceFormatter {
+
+    private static let metersPerKilometer: Double = 1000
+
+    static func kilometers(fromMeters meters: Double) -> Double {
+
+        meters / Self.metersPerKilometer
+    }
+}
+```
+
+- **Constants:** fixed values shared by all instances are `private static let`, under `Private Properties`.
+- **`static let shared`:** only for app-wide services, with a `private init`. Callers still receive it through `init` (rule 9), so they stay testable.
+- **Stored `static var`:** avoid it. If it is unavoidable, keep it `private` and isolated, for example in a `@MainActor enum`.
+
+### 8. Deinit logging
+
+Every class has a `deinit` that logs only in debug builds. Singletons are exempt.
+
+```swift
+deinit {
+
+    #if DEBUG
+    print("🗑 ClassName")
+    #endif
+}
+```
+
+## Architecture
+
+### 9. Inject through init
+
+Dependencies are `private let` and arrive through `init`, with production defaults. Do not reach for a shared instance inside a method.
+
+```swift
+init(storage: ProfileStoring = ProfileStorage.shared) {
+
+    self.storage = storage
+}
+```
+
+### 10. Protocol naming
+
+- Repositories: protocol `X`, implementation `XImpl` (`ProfileRepository`, `ProfileRepositoryImpl`).
+- Other collaborators: a capability name ending in `-ing` (`ProfileStoring`).
+
+### 11. No pass-through layers
+
+Do not add a UseCase, ViewModel, or other layer that only forwards calls.
+
+### 12. Functional style
+
+Prefer `map`, `filter`, `compactMap`, and `reduce` for pure data transforms. A `for` loop is fine for `await`, early exit, index work, or side effects.
+
+## Concurrency and memory
+
+### 13. Weak captures
+
+Use `[weak self]` in stored closures, Combine sinks, and long-running Tasks. When a screen stores a closure that refers to the screen itself, capture the screen weakly too:
+
+```swift
+errorViewController.onRetry = { [weak self, weak errorViewController] in
+
+    errorViewController?.dismiss(animated: true)
+    self?.reload()
+}
+```
+
+### 14. Stale async results
+
+When newer work can replace older work, store the Task, cancel it before starting again, and check after every `await` that the result is still wanted. A cancelled Task must not show an error.
+
+```swift
+self.refreshTask?.cancel()
+self.refreshTask = Task { [weak self] in
+
+    let forecast = await repository.fetchForecast()
+    guard !Task.isCancelled else { return }
+    self?.show(forecast)
+}
+```
+
+If the subject of the screen can change without cancelling the Task, also compare an id or a generation counter.
+
+## UIKit
+
+### 15. Views and constraints
+
+- Build subviews as `private let` with a closure. Use `lazy var` only when the closure needs `self`.
+- In `setupViews`, add the subviews, then activate the constraints in one `NSLayoutConstraint.activate([...])`, then apply the style.
+- Use leading and trailing anchors, never left and right, so RTL works.
+
+### 16. Accessibility identifiers for Maestro
+
+Every new view that a user interacts with, or that a test must see, gets a fixed `accessibilityIdentifier`. Maestro finds it by `id`.
+
+```swift
+private func assignAccessibilityIdentifiers() {
+
+    self.saveButton.accessibilityIdentifier = "profile.editSheet.saveButton"
+    self.closeButton.accessibilityIdentifier = "profile.editSheet.closeButton"
+    self.closeButton.accessibilityLabel = "CLOSE".localized()
+}
+```
+
+- Name it `feature.screen.element`. Never localize it or build it from visible text.
+- Set all of a screen's identifiers in one `assignAccessibilityIdentifiers()`, called from `setupViews`.
+- Do not use `accessibilityLabel` as a test hook: VoiceOver reads it aloud and it changes with the language. Icon-only buttons do need a localized label, for VoiceOver.
+- Do not set `isAccessibilityElement = true` on a container whose children must be found. It hides them from VoiceOver and Maestro.
+
+### 17. Styling and resources
+
+- Use the project's own font, color, and localization helpers when they exist, not raw `UIFont(...)`, fixed colors, or `NSLocalizedString`.
+- Load images with `UIImage(resource:)`, not `UIImage(named:)`.
+- Set theme colors in one `changedStyle()` method, so theme changes apply.
+- Take text alignment and `semanticContentAttribute` from the app's language setting.
