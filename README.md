@@ -2,26 +2,34 @@
 
 Saeid's Swift and iOS conventions as an Agent Skill for Claude Code, the Claude app, and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **2.0.1** ([changelog](CHANGELOG.md))
+Current version: **2.0.2** ([changelog](CHANGELOG.md))
 
 ## Install
 
 ### Claude Code and Antigravity
 
+Run this command. Run it again at any time to update:
+
 ```bash
-git clone git@github.com:saeidha/ios-swift-style-skill.git
-cd ios-swift-style-skill
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/saeidha/ios-swift-style-skill/main/install.sh | bash
 ```
 
-The script links `skill/` to:
+It needs `git`. It downloads the skill to `~/.local/share/ios-swift-style-skill` and links it to:
 
 | Tool | Location |
 |---|---|
 | Claude Code | `~/.claude/skills/ios-swift-style` |
 | Antigravity app, IDE, and `agy` | `~/.gemini/config/skills/ios-swift-style` |
 
-Keep the cloned folder, because the links point to it. If a real folder already exists at one of these locations, it is moved to `~/.ios-swift-style-backups/`.
+If a real folder already exists at one of these locations, it is moved to `~/.ios-swift-style-backups/`.
+
+To edit the rules yourself, install from a clone instead. The links then point to your clone, so keep it:
+
+```bash
+git clone git@github.com:saeidha/ios-swift-style-skill.git
+cd ios-swift-style-skill
+./install.sh
+```
 
 ### Claude app
 
@@ -43,7 +51,7 @@ In Antigravity or the Claude app, ask for it by name, for example: "Review this 
 
 ## Update
 
-- **Claude Code and Antigravity:** run `git pull`, then start a new session.
+- **Claude Code and Antigravity:** run the install command again, or `git pull` if you installed from a clone. Then start a new session.
 - **Claude app:** download the ZIP from the latest release and upload it again.
 
 ## Change the rules
@@ -54,8 +62,8 @@ In Antigravity or the Claude app, ask for it by name, for example: "Review this 
 4. Commit and push, then push a tag with the same version:
 
    ```bash
-   git tag v2.0.1
-   git push origin v2.0.1
+   git tag v2.0.2
+   git push origin v2.0.2
    ```
 
 GitHub Actions then builds the ZIP and attaches it to a new release. It stops if the tag does not match the version in all three files. To build a ZIP locally, run `./package.sh`.
@@ -66,6 +74,6 @@ GitHub Actions then builds the ZIP and attaches it to a new release. It stops if
 |---|---|
 | `skill/SKILL.md` | General rules |
 | `skill/references/carto.md` | Carto map threading, read only for map code |
-| `install.sh` | Links the skill into Claude Code and Antigravity |
+| `install.sh` | Installs or updates the skill for Claude Code and Antigravity |
 | `package.sh` | Builds the ZIP for the Claude app |
 | `.github/workflows/release.yml` | Publishes the ZIP when a version tag is pushed |

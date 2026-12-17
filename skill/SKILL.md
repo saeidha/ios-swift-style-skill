@@ -2,7 +2,7 @@
 name: ios-swift-style
 description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift files.
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # iOS Swift Style

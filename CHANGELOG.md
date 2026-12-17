@@ -1,6 +1,12 @@
 # Changelog
 
-Versions follow [Semantic Versioning](https://semver.org): major when an existing rule changes meaning or is removed, minor for a new rule, patch for wording.
+Versions follow [Semantic Versioning](https://semver.org): major when an existing rule changes meaning or is removed, minor for a new rule, patch for wording, documentation, or installation.
+
+## 2.0.2 - 2026-12-17
+
+### Added
+
+- One-command install and update with `curl`.
 
 ## 2.0.1 - 2026-12-17
 
