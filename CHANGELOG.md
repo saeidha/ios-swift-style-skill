@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): major when an existing rule changes meaning or is removed, minor for a new rule, patch for wording, documentation, or installation.
 
+## 2.1.0 - 2026-12-17
+
+### Added
+
+- These rules take priority when another skill conflicts with them.
+- Existing code is not converted to Swift 6 patterns unless asked.
+
 ## 2.0.2 - 2026-12-17
 
 ### Added

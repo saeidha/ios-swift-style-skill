@@ -2,7 +2,7 @@
 name: ios-swift-style
 description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift files.
 metadata:
-  version: "2.0.2"
+  version: "2.1.0"
 ---
 
 # iOS Swift Style
@@ -12,6 +12,8 @@ Follow these rules whenever you generate, refactor, or review Swift code.
 - **Carto map code** (`NT*` types): also read [references/carto.md](references/carto.md) before you start.
 - **Existing files:** apply the rules to the code you add or change. Do not reorder or reformat untouched code unless asked.
 - **Reviews:** report violations with file and line. Do not edit unless asked.
+- **Other skills:** if another Swift, SwiftUI, or testing skill conflicts with these rules, these rules win. Use that skill for what is not covered here.
+- **Swift 6 patterns:** do not convert existing code to patterns such as `Task { @concurrent in }`, or move queue-based code to actors, unless asked.
 
 ## Layout
 

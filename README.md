@@ -2,7 +2,7 @@
 
 Saeid's Swift and iOS conventions as an Agent Skill for Claude Code, the Claude app, and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **2.0.2** ([changelog](CHANGELOG.md))
+Current version: **2.1.0** ([changelog](CHANGELOG.md))
 
 ## Install
 
@@ -62,8 +62,8 @@ In Antigravity or the Claude app, ask for it by name, for example: "Review this 
 4. Commit and push, then push a tag with the same version:
 
    ```bash
-   git tag v2.0.2
-   git push origin v2.0.2
+   git tag v2.1.0
+   git push origin v2.1.0
    ```
 
 GitHub Actions then builds the ZIP and attaches it to a new release. It stops if the tag does not match the version in all three files. To build a ZIP locally, run `./package.sh`.
