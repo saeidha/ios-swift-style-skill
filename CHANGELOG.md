@@ -2,6 +2,24 @@
 
 Versions follow [Semantic Versioning](https://semver.org): major when an existing rule changes meaning or is removed, minor for a new rule, patch for wording, documentation, or installation.
 
+## 2.2.0 - 2026-12-18
+
+### Added
+
+- Applying style never changes behavior. A rule that would change behavior is skipped and reported.
+- `MARK: - Types` comes first and holds nested enums and structs.
+- Structs and enums under about 20 lines do not need MARKs.
+- A constant used by several private classes in one file stays `fileprivate`.
+- Rule 18: style in Swift Testing suites.
+- Rule 19: one empty line between entries in `.strings` files.
+
+### Changed
+
+- The description says to open the skill before the first Edit or Write on a `.swift` file, also in agents and subagents.
+- Weak captures: a one-shot Task may capture `self` strongly. A Task that can run forever must be stored and cancelled.
+- No empty line after `case X:` in a `switch`, and one empty line between cases.
+- `left` and `right` stay where a view forces its direction with `semanticContentAttribute`.
+
 ## 2.1.0 - 2026-12-17
 
 ### Added

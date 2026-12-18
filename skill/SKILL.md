@@ -1,14 +1,15 @@
 ---
 name: ios-swift-style
-description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift files.
+description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift and .strings files. Open this skill before the first Edit or Write on a .swift file, both in the main session and when working as an agent or subagent.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # iOS Swift Style
 
 Follow these rules whenever you generate, refactor, or review Swift code.
 
+- **Behavior first:** applying style never changes behavior. If following a rule would change what the code does, do not apply it, and report it instead.
 - **Carto map code** (`NT*` types): also read [references/carto.md](references/carto.md) before you start.
 - **Existing files:** apply the rules to the code you add or change. Do not reorder or reformat untouched code unless asked.
 - **Reviews:** report violations with file and line. Do not edit unless asked.
@@ -22,6 +23,7 @@ Follow these rules whenever you generate, refactor, or review Swift code.
 Use these sections in this exact order and leave out the empty ones:
 
 ```swift
+// MARK: - Types
 // MARK: - Dependency
 // MARK: - Initializer
 // MARK: - Life Cycle
@@ -34,6 +36,8 @@ Use these sections in this exact order and leave out the empty ones:
 ```
 
 - Exactly one empty line before a `// MARK:`, none after it.
+- **Types** holds nested enums and structs. Nested types always go here.
+- Structs and enums shorter than about 20 lines do not need MARKs. Use them in larger types and in every class.
 - **Dependency** holds injected properties, delegates, and closure properties such as `var onRetry: (() -> Void)?`.
 - **Life Cycle** includes `deinit`.
 - **Dependency Injection** comes last and holds only delegate and protocol conformances, each in its own extension. Injected properties never go here.
@@ -51,6 +55,19 @@ guard let url = self.url else { return }
 let names = users.map { $0.name }
 ```
 
+`case X:` in a `switch` is not a brace, so this rule does not apply to it: no empty line after a `case`. Put one empty line between cases:
+
+```swift
+switch state {
+
+case .loading:
+    self.spinner.startAnimating()
+
+case .loaded(let items):
+    self.show(items)
+}
+```
+
 ### 4. Explicit self
 
 Always write `self.` for instance members. In static code, use `Self.` for static members.
@@ -65,6 +82,7 @@ Say it with a descriptive name or a small, well-named helper instead of a commen
 
 - Classes are `final` unless they are subclassed.
 - Use `private` by default, and `private(set) var` for state that others only read. Prefer `private` to `fileprivate`.
+- A constant used by several private classes in one file stays `fileprivate`. This is the allowed exception to preferring `private`.
 - Booleans read as questions: `is`, `has`, `should`, `can`, `did`, `needs`. Replace mutually exclusive booleans with an enum.
 
 ### 7. When to use static
@@ -88,7 +106,7 @@ enum DistanceFormatter {
 }
 ```
 
-- **Constants:** fixed values shared by all instances are `private static let`, under `Private Properties`.
+- **Constants:** fixed values shared by all instances are `private static let`, under `Private Properties`. A constant shared by several private classes in one file follows rule 6.
 - **`static let shared`:** only for app-wide services, with a `private init`. Callers still receive it through `init` (rule 9), so they stay testable.
 - **Stored `static var`:** avoid it. If it is unavoidable, keep it `private` and isolated, for example in a `@MainActor enum`.
 
@@ -135,7 +153,7 @@ Prefer `map`, `filter`, `compactMap`, and `reduce` for pure data transforms. A `
 
 ### 13. Weak captures
 
-Use `[weak self]` in stored closures, Combine sinks, and long-running Tasks. When a screen stores a closure that refers to the screen itself, capture the screen weakly too:
+Use `[weak self]` in stored closures and Combine sinks. When a screen stores a closure that refers to the screen itself, capture the screen weakly too:
 
 ```swift
 errorViewController.onRetry = { [weak self, weak errorViewController] in
@@ -144,6 +162,8 @@ errorViewController.onRetry = { [weak self, weak errorViewController] in
     self?.reload()
 }
 ```
+
+A one-shot Task that finishes on its own may capture `self` strongly. If its result is no longer wanted after the screen goes away, store and cancel it (rule 14). A Task that can run forever, such as `for await` over notifications, must be stored and cancelled when its owner goes away. If it is cancelled in `deinit`, capture `self` weakly and unwrap it inside each iteration, never once before the loop.
 
 ### 14. Stale async results
 
@@ -168,6 +188,7 @@ If the subject of the screen can change without cancelling the Task, also compar
 - Build subviews as `private let` with a closure. Use `lazy var` only when the closure needs `self`.
 - In `setupViews`, add the subviews, then activate the constraints in one `NSLayoutConstraint.activate([...])`, then apply the style.
 - Use leading and trailing anchors, never left and right, so RTL works.
+- **Exception:** when a view's direction is forced with `semanticContentAttribute` (for example `.forceRightToLeft` on an info box), `left` and `right` there are deliberate. Keep them and do not convert them to leading and trailing. Before converting existing `left`/`right` code, check whether the view or one of its ancestors forces its direction. Projects that never force a direction are not affected.
 
 ### 16. Accessibility identifiers for Maestro
 
@@ -192,4 +213,19 @@ private func assignAccessibilityIdentifiers() {
 - Use the project's own font, color, and localization helpers when they exist, not raw `UIFont(...)`, fixed colors, or `NSLocalizedString`.
 - Load images with `UIImage(resource:)`, not `UIImage(named:)`.
 - Set theme colors in one `changedStyle()` method, so theme changes apply.
-- Take text alignment and `semanticContentAttribute` from the app's language setting.
+- Take text alignment and `semanticContentAttribute` from the app's language setting, except where a view deliberately forces its direction (rule 15).
+
+## Tests
+
+### 18. Swift Testing
+
+- Explicit `self.`/`Self.` (rule 4) and the empty line after `{` (rule 3) apply in tests too.
+- Test suites do not need `deinit` (rule 8) or the full MARK order (rule 1).
+- Style edits never change test names, tags, traits, or assertions.
+
+## Localization
+
+### 19. Strings files
+
+- In `.strings` files, put exactly one empty line between entries.
+- Never change keys or values while fixing spacing.
