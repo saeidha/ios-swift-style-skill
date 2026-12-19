@@ -2,7 +2,7 @@
 name: ios-swift-style
 description: Applies Saeid's Swift and iOS conventions - MARK order, dependency injection, static usage, concurrency, UIKit layout, accessibility identifiers for Maestro, and Carto map threading. Use whenever writing, refactoring, or reviewing Swift code, including small edits to .swift and .strings files. Open this skill before the first Edit or Write on a .swift file, both in the main session and when working as an agent or subagent.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # iOS Swift Style
@@ -74,7 +74,7 @@ Always write `self.` for instance members. In static code, use `Self.` for stati
 
 ### 5. Names over comments
 
-Say it with a descriptive name or a small, well-named helper instead of a comment. Do not add comments that explain what or why. Leave existing comments alone unless asked.
+Say it with a descriptive name or a small, well-named helper instead of a comment. Do not add comments that explain what or why. Leave existing comments alone unless asked. The one exception is the layout doc comment of a view (rule 20).
 
 ## Types and members
 
@@ -229,3 +229,47 @@ private func assignAccessibilityIdentifiers() {
 
 - In `.strings` files, put exactly one empty line between entries.
 - Never change keys or values while fixing spacing.
+
+## Documentation
+
+### 20. Layout doc comment for views
+
+Every new `UIView`, `UIViewController`, or cell subclass gets a `/** ... */` block directly above its declaration. It describes what the view shows and how it is laid out. When you change the layout of an existing view, update its comment. Do not add one to untouched views.
+
+```swift
+/**
+ * ## description
+ * Length badge under the comment field. It shows a small pill with either the brief or the detailed label,
+ * or nothing when the comment is too short for a mark.
+ *
+ * ## Layout Components
+ *
+ * 1.  **pillView**: A `UIView` with a 28 pt height and a corner radius of 14. Its color depends on the mark.
+ * 2.  **textLabel**: Bold 12 pt, right-aligned, `.forceRightToLeft`. It shows the localized label.
+ *
+ * ## Structural Containers
+ *
+ * - **self (InfoBoxCommentLengthMarkView)**: The container. Its only subview is [1].
+ * - **pillView**: Holds [2] inside, with 12 pt insets on both sides.
+ *
+ * ## Layout Notes
+ * The pill is pinned to the top, bottom and right of the view. Its leading edge is greater-than-or-equal to
+ * the view's leading edge, so the pill is only as wide as its text.
+ *
+ *   +---------------------------------------------------+
+ *   | self (InfoBoxCommentLengthMarkView)               |
+ *   |                 +-----------------------------+   |
+ *   |                 | 12 pt  [2] textLabel  12 pt |   |
+ *   |                 +-----------------------------+   |
+ *   |                 [1] pillView, 28 pt tall          |
+ *   +---------------------------------------------------+
+ */
+final class InfoBoxCommentLengthMarkView: UIView {
+```
+
+- Write it in English, with the sections in this order: `## description`, `## Layout Components`, `## Structural Containers`, `## Layout Notes`, then the diagram.
+- **Layout Components** lists every subview that `setupViews` adds, numbered, with the property name in bold, its type, and its sizes in pt, fonts, alignment, and colors that matter.
+- **Structural Containers** says which view holds which, by number. **Layout Notes** covers pinning, priorities, hand-set frames, and public constants. Leave out a section that has nothing to say.
+- The diagram comes last. Its numbers match the list. Show insets, sizes, and the direction of the arrow or edge that matters.
+- Helper types in the same file get their own `### TypeName` paragraph under the description.
+- Keep the numbers, names, and sizes in step with the code. A comment that no longer matches the layout is worse than none.

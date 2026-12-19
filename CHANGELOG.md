@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org): major when an existing rule changes meaning or is removed, minor for a new rule, patch for wording, documentation, or installation.
 
+## 2.3.0 - 2026-12-19
+
+### Added
+
+- Rule 20: every new view or view controller gets a layout doc comment with its description, components, containers, notes, and an ASCII diagram.
+
+### Changed
+
+- Rule 5 (names over comments) has an exception for the layout doc comment of a view.
+
 ## 2.2.0 - 2026-12-18
 
 ### Added
